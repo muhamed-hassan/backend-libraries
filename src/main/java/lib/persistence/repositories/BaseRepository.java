@@ -22,14 +22,7 @@ public class BaseRepository<E> {
 	
 	@Value("${page.size}")	
 	protected int pageSize;
-	
-	private String instanceNameOfUsedEntity; // Example: customer
-	
-	public BaseRepository() {
 		
-		instanceNameOfUsedEntity = String.valueOf(getClassNameOfUsedEntity().charAt(0)).toLowerCase() + getClassNameOfUsedEntity().substring(1);
-	}
-	
 	public void save(E entity) {
 		
 		entityManager.persist(entity);
@@ -37,14 +30,13 @@ public class BaseRepository<E> {
 	
 	public E findById(int id) {
 		
-		String query = "SELECT " + instanceNameOfUsedEntity + " " + 
-					   "FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-					   "WHERE  " + instanceNameOfUsedEntity + ".id = :idParam";
+		String query = "SELECT " + getInstanceNameOfUsedEntity() + " " + 
+					   "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+					   "WHERE  " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 
 		E entity = entityManager.createQuery(query, getClassOfUsedEntity())
 									.setParameter("idParam", id)
 									.getSingleResult();	
-	
 		return entity;
 	}
 	
@@ -53,13 +45,12 @@ public class BaseRepository<E> {
 		String fields = exractNamesOfFields(pathsOfFields);
 		
 		String query = "SELECT " + fields + " " +
-					   "FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-					   "WHERE  " + instanceNameOfUsedEntity + ".id = :idParam";
+					   "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+					   "WHERE  " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 		
 		Object[] rawRecord = entityManager.createQuery(query, Object[].class)
 											.setParameter("idParam", id)
 											.getSingleResult();
-	
 		return rawRecord;
 	}
 
@@ -68,8 +59,8 @@ public class BaseRepository<E> {
 		String fields = exractNamesOfFields(pathsOfFields);
 		
 		String dataQuery = "SELECT " + fields + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-				           "ORDER BY " + instanceNameOfUsedEntity + ".id ASC";
+				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
 		// pageIndex is zero based => will be translated to the index of the first requested element later
 		int firstElementIndex = pageIndex * pageSize;
@@ -80,7 +71,7 @@ public class BaseRepository<E> {
 																			.getResultList();		
 		
 		String countQuery = "SELECT COUNT(*) " + 
-							"FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity;
+							"FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity();
 		
 		long totalElements = entityManager.createQuery(countQuery, Long.class)
 											.getSingleResult();
@@ -92,20 +83,18 @@ public class BaseRepository<E> {
 		Page<Object[]> page = new Page<Object[]>();
 		page.setData(rawData);
 		page.setFirstPage(isFirstPage);
-		page.setLastPage(isLastPage);
-		
+		page.setLastPage(isLastPage);		
 		return page;
 	}
 	
 	public ArrayList<E> findAll() {
 		
-		String dataQuery = "SELECT " + instanceNameOfUsedEntity + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-				           "ORDER BY " + instanceNameOfUsedEntity + ".id ASC";
+		String dataQuery = "SELECT " + getInstanceNameOfUsedEntity() + " " +
+				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
 		ArrayList<E> entities = (ArrayList<E>) entityManager.createQuery(dataQuery, getClassOfUsedEntity())
-																.getResultList();		
-		
+																.getResultList();				
 		return entities;
 	}
 	
@@ -114,12 +103,11 @@ public class BaseRepository<E> {
 		String fields = exractNamesOfFields(pathsOfFields);
 		
 		String dataQuery = "SELECT " + fields + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-				           "ORDER BY " + instanceNameOfUsedEntity + ".id ASC";
+				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
 		ArrayList<Object[]> rawData = (ArrayList<Object[]>) entityManager.createQuery(dataQuery, Object[].class)
-																			.getResultList();		
-		
+																			.getResultList();				
 		return rawData;
 	}
 	
@@ -149,9 +137,9 @@ public class BaseRepository<E> {
 			cursor1++;
 		}
 		
-		String updateStatement = "UPDATE " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " + 
+		String updateStatement = "UPDATE " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " + 
 								 "SET    " + columnsToBeModified + " " +
-								 "WHERE  " + instanceNameOfUsedEntity + ".id = :idParam";
+								 "WHERE  " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 
 		Query query = entityManager.createQuery(updateStatement);
 			
@@ -180,8 +168,8 @@ public class BaseRepository<E> {
 	
 	public void deleteById(int id) {
 		
-		String deleteStatement = "DELETE FROM " + getClassNameOfUsedEntity() + " " + instanceNameOfUsedEntity + " " +
-				 				 "WHERE       " + instanceNameOfUsedEntity + ".id = :idParam";
+		String deleteStatement = "DELETE FROM " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+				 				 "WHERE       " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 
 		entityManager.createQuery(deleteStatement)
 						.setParameter("idParam", id)
@@ -198,6 +186,11 @@ public class BaseRepository<E> {
 	private String getClassNameOfUsedEntity() {
 		
 		return getClassOfUsedEntity().getSimpleName();
+	}
+	
+	private String getInstanceNameOfUsedEntity() {	
+		
+		return String.valueOf(getClassNameOfUsedEntity().charAt(0)).toLowerCase() + getClassNameOfUsedEntity().substring(1);
 	}
 	
 	private String exractNamesOfFields(LinkedHashSet<String> pathsOfFields) {
