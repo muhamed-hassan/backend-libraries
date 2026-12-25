@@ -1,4 +1,4 @@
-#### Please visit the [wiki](https://github.com/muhamed-hassan/jpa-extras/wiki) for more info
+#### Please visit the [wiki](https://github.com/muhamed-hassan/backend-libraries/wiki) for more info
 
 ***
 
