@@ -2,19 +2,16 @@ package lib.infrastructure.configurations.web_validators;
 
 import java.util.LinkedHashMap;
 
-import lib.persistence.entities.web_validators.ValidationRule;
-
 public class ValidatorsSettings {
 
-	private LinkedHashMap<String, LinkedHashMap<String, ValidationRule>> validationRulesOfValidators;
+	private LinkedHashMap<ValidatorConfigModel, LinkedHashMap<String, ValidationRuleConfigModel>> validators;
 
-	public LinkedHashMap<String, LinkedHashMap<String, ValidationRule>> getValidationRulesOfValidators() {
-		return validationRulesOfValidators;
+	public LinkedHashMap<ValidatorConfigModel, LinkedHashMap<String, ValidationRuleConfigModel>> getValidators() {
+		return validators;
 	}
 
-	public void setValidationRulesOfValidators(
-			LinkedHashMap<String, LinkedHashMap<String, ValidationRule>> validationRulesOfValidators) {
-		this.validationRulesOfValidators = validationRulesOfValidators;
-	}
+	public void setValidators(LinkedHashMap<ValidatorConfigModel, LinkedHashMap<String, ValidationRuleConfigModel>> validators) {
+		this.validators = validators;
+	}	
 	
 }

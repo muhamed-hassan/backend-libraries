@@ -7,7 +7,11 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+
+import lib.persistence.entities.WebService;
 
 @Table
 @Entity
@@ -19,6 +23,10 @@ public class Validator {
 	
 	@Column
 	private String name;
+	
+	@ManyToOne
+    @JoinColumn(name = "web_service_id")
+	private WebService webService;
 	
 	public int getId() {
 		return id;
@@ -35,7 +43,15 @@ public class Validator {
 	public void setName(String name) {
 		this.name = name;
 	}
+	
+	public WebService getWebService() {
+		return webService;
+	}
 
+	public void setWebService(WebService webService) {
+		this.webService = webService;
+	}
+	
 	@Override
 	public int hashCode() {
 		return Objects.hash(id);
