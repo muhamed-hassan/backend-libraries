@@ -10,6 +10,7 @@ import java.util.LinkedHashSet;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+import javax.persistence.Tuple;
 
 import org.springframework.beans.factory.annotation.Value;
 
@@ -35,12 +36,12 @@ public class BaseRepository<E> {
 					   "WHERE  " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 
 		E entity = entityManager.createQuery(query, getClassOfUsedEntity())
-									.setParameter("idParam", id)
-									.getSingleResult();	
+								.setParameter("idParam", id)
+								.getSingleResult();	
 		return entity;
 	}
 	
-	public Object[] findById(int id, LinkedHashSet<String> pathsOfFields) {
+	public Tuple findById(int id, LinkedHashSet<String> pathsOfFields) {
 		
 		String fields = exractNamesOfFields(pathsOfFields);
 		
@@ -48,27 +49,27 @@ public class BaseRepository<E> {
 					   "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
 					   "WHERE  " + getInstanceNameOfUsedEntity() + ".id = :idParam";
 		
-		Object[] rawRecord = entityManager.createQuery(query, Object[].class)
-											.setParameter("idParam", id)
-											.getSingleResult();
+		Tuple rawRecord = entityManager.createQuery(query, Tuple.class)
+										.setParameter("idParam", id)
+										.getSingleResult();
 		return rawRecord;
 	}
 
-	public Page<Object[]> findByPage(int pageIndex, LinkedHashSet<String> pathsOfFields) {
+	public Page<Tuple> findByPage(int pageIndex, LinkedHashSet<String> pathsOfFields) {
 		
 		String fields = exractNamesOfFields(pathsOfFields);
 		
-		String dataQuery = "SELECT " + fields + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+		String dataQuery = "SELECT   " + fields + " " +
+				           "FROM     " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
 				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
 		// pageIndex is zero based => will be translated to the index of the first requested element later
 		int firstElementIndex = pageIndex * pageSize;
 		
-		ArrayList<Object[]> rawData = (ArrayList<Object[]>) entityManager.createQuery(dataQuery, Object[].class)
-																			.setFirstResult(firstElementIndex)
-																			.setMaxResults(pageSize)
-																			.getResultList();		
+		ArrayList<Tuple> rawData = (ArrayList<Tuple>) entityManager.createQuery(dataQuery, Tuple.class)
+																	.setFirstResult(firstElementIndex)
+																	.setMaxResults(pageSize)
+																	.getResultList();		
 		
 		String countQuery = "SELECT COUNT(*) " + 
 							"FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity();
@@ -80,7 +81,7 @@ public class BaseRepository<E> {
 		boolean isFirstPage = (pageIndex == 0);
 		boolean isLastPage = ((pageIndex + 1) == totalPages);
 		
-		Page<Object[]> page = new Page<Object[]>();
+		Page<Tuple> page = new Page<Tuple>();
 		page.setData(rawData);
 		page.setFirstPage(isFirstPage);
 		page.setLastPage(isLastPage);		
@@ -89,8 +90,8 @@ public class BaseRepository<E> {
 	
 	public ArrayList<E> findAll() {
 		
-		String dataQuery = "SELECT " + getInstanceNameOfUsedEntity() + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+		String dataQuery = "SELECT   " + getInstanceNameOfUsedEntity() + " " +
+				           "FROM     " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
 				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
 		ArrayList<E> entities = (ArrayList<E>) entityManager.createQuery(dataQuery, getClassOfUsedEntity())
@@ -98,16 +99,16 @@ public class BaseRepository<E> {
 		return entities;
 	}
 	
-	public ArrayList<Object[]> findAll(LinkedHashSet<String> pathsOfFields) {
+	public ArrayList<Tuple> findAll(LinkedHashSet<String> pathsOfFields) {
 		
 		String fields = exractNamesOfFields(pathsOfFields);
 		
-		String dataQuery = "SELECT " + fields + " " +
-				           "FROM   " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
+		String dataQuery = "SELECT   " + fields + " " +
+				           "FROM     " + getClassNameOfUsedEntity() + " " + getInstanceNameOfUsedEntity() + " " +
 				           "ORDER BY " + getInstanceNameOfUsedEntity() + ".id ASC";
 		
-		ArrayList<Object[]> rawData = (ArrayList<Object[]>) entityManager.createQuery(dataQuery, Object[].class)
-																			.getResultList();				
+		ArrayList<Tuple> rawData = (ArrayList<Tuple>) entityManager.createQuery(dataQuery, Tuple.class)
+																	.getResultList();				
 		return rawData;
 	}
 	
