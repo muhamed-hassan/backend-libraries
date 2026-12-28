@@ -3,6 +3,8 @@ package lib.domain.web_validators;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
+import javax.persistence.Tuple;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,13 +39,15 @@ public class ValidatorService {
 		LinkedHashMap<ValidatorConfigModel, LinkedHashMap<String, ValidationRuleConfigModel>> transformedValidators = 
 				new LinkedHashMap<ValidatorConfigModel, LinkedHashMap<String, ValidationRuleConfigModel>>();
 			
-		ArrayList<Object[]> validators = validatorRepository.findAllByWebServiceName(); // 0: validatorId, 1: validatorName
+		ArrayList<Tuple> validators = validatorRepository.findAllByWebServiceName(); // 0: validatorId, 1: validatorName
 		ArrayList<ValidationRule> validationRules = validationRuleRepository.findAllByWebServiceName();
 		for (int cursorOverValidators = 0; cursorOverValidators < validators.size(); cursorOverValidators++) {
 			
+			Tuple tuple = validators.get(cursorOverValidators);
+			
 			ValidatorConfigModel validatorConfigModel = new ValidatorConfigModel();
-			validatorConfigModel.setId((int) validators.get(cursorOverValidators)[0]);
-			validatorConfigModel.setName((String) validators.get(cursorOverValidators)[1]);
+			validatorConfigModel.setId(tuple.get(0, Integer.class));
+			validatorConfigModel.setName(tuple.get(1, String.class));
 			
 			LinkedHashMap<String, ValidationRuleConfigModel> transformedValidationRules = 
 					new LinkedHashMap<String, ValidationRuleConfigModel>();
